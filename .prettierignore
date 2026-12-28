@@ -1,0 +1,5 @@
+node_modules/
+dist/
+thumbnail-staging/
+.cafe24_clean_151_inspect/
+.env
