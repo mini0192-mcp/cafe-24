@@ -64,6 +64,7 @@ MCP client에서는 `dist/mcp/server.js`를 실행 파일로 등록합니다.
 | `get_products` | Retrieve products with selling status and name filters |
 | `search_products_by_name` | Search products by name |
 | `get_product_detail` | Retrieve product details |
+| `create_product` | Register a new product with Cafe24 |
 | `update_product` | Update product information, descriptions, display status, selling status, or images |
 | `replace_product_image` | Replace one product image field |
 | `replace_product_images` | Replace all representative product image fields |

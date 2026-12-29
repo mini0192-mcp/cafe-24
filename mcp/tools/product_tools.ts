@@ -2,6 +2,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import getProductDetail from "../../src/product/get_product_detail.js";
 import getProducts from "../../src/product/get_products.js";
+import createProduct, { type CreateProductInput } from "../../src/product/create_product.js";
 import updateProduct from "../../src/product/update_product.js";
 import { replaceProductDescriptionImage } from "../../src/product/replace_description_image.js";
 import {
@@ -21,6 +22,134 @@ import {
 } from "../../src/product/product_additional_images.js";
 
 export function registerProductTools(server: McpServer): void {server.registerTool(
+  "create_product",
+  {
+    description: "Register a new product in Cafe24.",
+    inputSchema: {
+      productName: z.string().trim().min(1).max(250).describe("Product name."),
+      supplyPrice: z.number().min(0).max(2147483647).describe("Supply price."),
+      price: z.number().min(0).max(2147483647).optional().describe("Selling price."),
+      priceExcludingTax: z.number().min(0).max(2147483647).optional(),
+      retailPrice: z.number().min(0).max(2147483647).optional(),
+      display: z.enum(["T", "F"]).default("F"),
+      selling: z.enum(["T", "F"]).default("F"),
+      productCondition: z.enum(["N", "B", "R", "U", "E", "F", "S"]).default("N"),
+      productUsedMonth: z.number().int().min(0).max(2147483647).optional(),
+      categories: z
+        .array(
+          z.object({
+            categoryNo: z.number().int().min(1),
+            recommend: z.enum(["T", "F"]).default("F"),
+            new: z.enum(["T", "F"]).default("F"),
+          }),
+        )
+        .max(10)
+        .optional(),
+      customProductCode: z.string().max(40).optional(),
+      engProductName: z.string().max(250).optional(),
+      supplyProductName: z.string().max(250).optional(),
+      internalProductName: z.string().max(50).optional(),
+      modelName: z.string().max(100).optional(),
+      detailImage: z.string().optional(),
+      listImage: z.string().optional(),
+      tinyImage: z.string().optional(),
+      smallImage: z.string().optional(),
+      additionalImages: z.array(z.string().min(1)).max(20).optional(),
+      description: z.string().optional(),
+      mobileDescription: z.string().optional(),
+      separatedMobileDescription: z.enum(["T", "F"]).optional(),
+      simpleDescription: z.string().optional(),
+      summaryDescription: z.string().max(255).optional(),
+      paymentInfo: z.string().optional(),
+      shippingInfo: z.string().optional(),
+      exchangeInfo: z.string().optional(),
+      serviceInfo: z.string().optional(),
+      productTaxTypeText: z.string().optional(),
+      setProductType: z.enum(["C", "S"]).optional(),
+    },
+  },
+  async ({
+    productName,
+    supplyPrice,
+    price,
+    priceExcludingTax,
+    retailPrice,
+    display,
+    selling,
+    productCondition,
+    productUsedMonth,
+    categories,
+    customProductCode,
+    engProductName,
+    supplyProductName,
+    internalProductName,
+    modelName,
+    detailImage,
+    listImage,
+    tinyImage,
+    smallImage,
+    additionalImages,
+    description,
+    mobileDescription,
+    separatedMobileDescription,
+    simpleDescription,
+    summaryDescription,
+    paymentInfo,
+    shippingInfo,
+    exchangeInfo,
+    serviceInfo,
+    productTaxTypeText,
+    setProductType,
+  }) => {
+    const input: CreateProductInput = {
+      product_name: productName,
+      supply_price: supplyPrice,
+      display,
+      selling,
+      product_condition: productCondition,
+      ...(price !== undefined && { price }),
+      ...(priceExcludingTax !== undefined && { price_excluding_tax: priceExcludingTax }),
+      ...(retailPrice !== undefined && { retail_price: retailPrice }),
+      ...(productUsedMonth !== undefined && { product_used_month: productUsedMonth }),
+      ...(categories !== undefined && {
+        add_category_no: categories.map(({ categoryNo, recommend, new: isNew }) => ({
+          category_no: categoryNo,
+          recommend,
+          new: isNew,
+        })),
+      }),
+      ...(customProductCode !== undefined && { custom_product_code: customProductCode }),
+      ...(engProductName !== undefined && { eng_product_name: engProductName }),
+      ...(supplyProductName !== undefined && { supply_product_name: supplyProductName }),
+      ...(internalProductName !== undefined && { internal_product_name: internalProductName }),
+      ...(modelName !== undefined && { model_name: modelName }),
+      ...(detailImage !== undefined && { detail_image: detailImage }),
+      ...(listImage !== undefined && { list_image: listImage }),
+      ...(tinyImage !== undefined && { tiny_image: tinyImage }),
+      ...(smallImage !== undefined && { small_image: smallImage }),
+      ...(additionalImages !== undefined && { additional_image: additionalImages }),
+      ...(description !== undefined && { description }),
+      ...(mobileDescription !== undefined && { mobile_description: mobileDescription }),
+      ...(separatedMobileDescription !== undefined && {
+        separated_mobile_description: separatedMobileDescription,
+      }),
+      ...(simpleDescription !== undefined && { simple_description: simpleDescription }),
+      ...(summaryDescription !== undefined && { summary_description: summaryDescription }),
+      ...(paymentInfo !== undefined && { payment_info: paymentInfo }),
+      ...(shippingInfo !== undefined && { shipping_info: shippingInfo }),
+      ...(exchangeInfo !== undefined && { exchange_info: exchangeInfo }),
+      ...(serviceInfo !== undefined && { service_info: serviceInfo }),
+      ...(productTaxTypeText !== undefined && { product_tax_type_text: productTaxTypeText }),
+      ...(setProductType !== undefined && { set_product_type: setProductType }),
+    };
+
+    return {
+      content: [{ type: "text", text: JSON.stringify(await createProduct(input), null, 2) }],
+    };
+  },
+);
+
+server.registerTool(
   "get_products",
   {
     description: "Cafe24 API operation.",
