@@ -1,7 +1,5 @@
 .PHONY: all fmt fmt-check lint vet build test connection-test mcp-test run setting clean
 
-BINARY := cafe24-mcp
-
 all: fmt lint test build
 
 lint:
@@ -11,7 +9,7 @@ vet:
 	go vet ./...
 
 build:
-	go build -o $(BINARY) ./cmd/cafe24-mcp
+	go build ./cmd/cafe24-mcp
 
 test:
 	go test ./...
@@ -34,4 +32,4 @@ setting:
 
 clean:
 	go clean
-	-$(RM) $(BINARY) $(BINARY).exe
+	-$(RM) cafe24-mcp cafe24-mcp.exe
