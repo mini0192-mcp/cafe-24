@@ -103,7 +103,7 @@ func (c *Client) createProduct(args map[string]any) (any, error) {
 		"shop_no": c.ShopNo,
 		"request": request,
 	}
-	result, err := c.request("POST", "/admin/products", c.query(nil), body)
+	result, err := c.request("POST", "/admin/products", nil, body)
 	if err != nil {
 		return nil, err
 	}
@@ -127,7 +127,7 @@ func (c *Client) updateProduct(args map[string]any) (any, error) {
 		"shop_no": c.ShopNo,
 		"request": request,
 	}
-	result, err := c.request("PUT", path, c.query(nil), body)
+	result, err := c.request("PUT", path, nil, body)
 	if err != nil {
 		return nil, err
 	}

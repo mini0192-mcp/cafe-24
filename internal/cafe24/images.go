@@ -108,7 +108,7 @@ func (c *Client) replaceImage(name string, args map[string]any) (any, error) {
 				"additional_image": image,
 			},
 		}
-		return c.request(method, path, c.query(nil), body)
+		return c.request(method, path, nil, body)
 	}
 
 	request := map[string]any{"image_upload_type": "B"}
@@ -132,7 +132,7 @@ func (c *Client) replaceImage(name string, args map[string]any) (any, error) {
 		"request": request,
 	}
 	path := fmt.Sprintf("/admin/products/%d/images", productNo)
-	return c.request("POST", path, c.query(nil), body)
+	return c.request("POST", path, nil, body)
 }
 
 func (c *Client) replaceDescription(args map[string]any) (any, error) {
@@ -164,7 +164,7 @@ func (c *Client) replaceDescription(args map[string]any) (any, error) {
 		},
 	}
 	path := fmt.Sprintf("/admin/products/%d", productNo)
-	result, err := c.request("PUT", path, c.query(nil), body)
+	result, err := c.request("PUT", path, nil, body)
 	if err != nil {
 		return nil, err
 	}
