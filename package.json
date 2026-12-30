@@ -9,6 +9,8 @@
   "main": "index.js",
   "scripts": {
     "setting": "tsx src/index.ts",
+    "test:connection": "tsx test/connection.ts",
+    "test:mcp": "npm.cmd run build && node dist/test/mcp_connection.js",
     "build": "tsc",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
