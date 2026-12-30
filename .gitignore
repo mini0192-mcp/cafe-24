@@ -1,10 +1,10 @@
-# Dependencies
-node_modules/
-
-# Build output
+# Go build output
 dist/
 build/
 out/
+cafe24-mcp
+cafe24-mcp.exe
+*.test
 
 # Environment variables and local secrets
 .env
@@ -19,9 +19,6 @@ coverage/
 .cache/
 .tmp/
 tmp/
-
-# TypeScript build metadata
-*.tsbuildinfo
 
 # OS files
 .DS_Store

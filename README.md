@@ -1,40 +1,16 @@
-# Cafe24 Admin API MCP Server
+# Cafe24 Admin API MCP Server (Go)
 
-An open-source [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) server for managing Cafe24 products, categories, images, and design resources through the Cafe24 Admin API.
-
-## Features
-
-- Read, create, and update products
-- Search products by name or category
-- Manage product images and thumbnails
-- Read category trees and design themes/pages
-- OAuth 2.0 authentication for Cafe24 Admin API
-- Stdio transport for MCP clients
+Go 기반 MCP 서버로 Cafe24 상품, 카테고리, 이미지와 디자인 리소스를 관리합니다.
 
 ## Requirements
 
-- Node.js 20 or newer
-- A Cafe24 Developers application
-- Cafe24 store administrator access
-- The API permissions required by the tools you plan to use
-
-## Installation
-
-```bash
-git clone <repository-url>
-cd <repository-directory>
-npm install
-```
+- Go 1.27 or newer
+- Cafe24 Developers 애플리케이션
+- Cafe24 관리자 권한과 필요한 API scope
 
 ## Configuration
 
-Copy the example environment file and fill in your own values:
-
-```bash
-copy .env.example .env
-```
-
-On macOS or Linux, use `cp .env.example .env` instead.
+`.env.example`을 `.env`로 복사한 뒤 값을 입력합니다.
 
 ```env
 CAFE24_MALL_ID=your-mall-id
@@ -46,129 +22,74 @@ CAFE24_ACCESS_TOKEN=your-access-token
 CAFE24_SCOPE=mall.read_category,mall.read_product,mall.write_product,mall.read_design
 ```
 
-Create the OAuth application in Cafe24 Developers and register the exact same `CAFE24_REDIRECT_URI`. Never commit `.env` or real credentials to the repository.
-
-## Getting an access token
-
-Run the OAuth setup helper:
+OAuth access token은 다음 명령으로 발급합니다.
 
 ```bash
-npm run setting
+go run ./cmd/cafe24-setting
 ```
-
-Open the printed authorization URL, approve access, and enter the authorization code in the terminal. The helper saves the new access token to `.env`.
-
-Cafe24 access tokens are short-lived. If an API call returns `401 Unauthorized`, issue a new token with `npm run setting` and restart the MCP server so it loads the new token.
 
 ## Build and run
 
 ```bash
-npm run build
-npm run mcp
+gofmt -w internal cmd
+go vet ./...
+go tool mage lint
+go tool mage build
+./cafe24-mcp
 ```
 
-The built MCP entry point is `dist/mcp/server.js`. Configure your MCP client to launch that file with Node and set the repository directory as the working directory. For example:
+Windows에서는 `cafe24-mcp.exe`를 실행합니다. MCP 클라이언트 설정 예시:
+
+Mage는 Go 1.24 이상의 `go tool` 기능으로 등록됩니다. 최초 1회만 실행합니다.
+
+```bash
+go get -tool github.com/magefile/mage
+```
+
+사용 가능한 작업은 다음과 같습니다.
+
+```bash
+go tool mage -l
+go tool mage fmt
+go tool mage lint
+go tool mage test
+go tool mage run
+go tool mage setting
+go tool mage clean
+```
 
 ```json
 {
   "mcpServers": {
     "cafe24": {
-      "command": "node",
-      "args": ["/absolute/path/to/project/dist/mcp/server.js"],
+      "command": "/absolute/path/to/project/cafe24-mcp",
+      "args": [],
       "cwd": "/absolute/path/to/project"
     }
   }
 }
 ```
 
-## Available tools
+## Supported tools
 
-### Products
+상품 조회·생성·수정, 상품 이미지 교체, 카테고리 조회·상품 연결 해제, 디자인 테마·페이지 조회를 지원합니다. MCP는 stdio JSON-RPC transport를 사용하며 외부 Go 패키지가 필요하지 않습니다.
 
-| Tool | Description |
-| --- | --- |
-| `get_products` | List products with optional filters. |
-| `search_products_by_name` | Search products by name. |
-| `get_product_detail` | Read product details. |
-| `create_product` | Create a product. |
-| `update_product` | Update product information and status. |
-| `replace_product_image` | Replace one product image field. |
-| `replace_product_images` | Replace representative product images. |
-| `replace_product_additional_image` | Add or replace an additional image. |
-| `replace_product_description_image` | Replace an image URL in product HTML. |
-| `replace_product_list_thumbnail` | Replace a list thumbnail. |
-| `replace_product_detail_image` | Replace a detail image. |
-
-### Categories
-
-| Tool | Description |
-| --- | --- |
-| `get_categories` | Read the category hierarchy. |
-| `get_products_by_category` | List products in a category. |
-| `remove_product_from_category` | Remove a product from a category. |
-
-### Design
-
-| Tool | Description |
-| --- | --- |
-| `get_design_themes` | List available design themes. |
-| `get_design_page` | Read an HTML or CSS page from a theme. |
-
-Design updates are not included because Cafe24 restricts the relevant API to eligible applications.
-
-## Product image inputs
-
-Image tools accept one of the following source formats:
-
-```json
-{ "dataUri": "data:image/png;base64,..." }
-```
-
-```json
-{ "filename": "product.png" }
-```
-
-```json
-{ "url": "https://example.com/product.png" }
-```
-
-Local files must be placed in `thumbnail-staging`. PNG and JPEG files up to 10 MB are supported.
-
-## Development and tests
-
-```bash
-npm run build
-npm run lint
-npm run test:connection
-npm run test:mcp
-```
-
-`test:connection` checks a direct Cafe24 API request. `test:mcp` starts the built MCP server, performs the MCP initialization handshake, lists tools, and calls `get_products` through MCP.
+이미지는 `dataUri`, `filename`, `url` source를 지원합니다. 로컬 이미지는 `thumbnail-staging` 아래에 두고 PNG/JPEG, 최대 10MB 조건을 사용합니다.
 
 ## Project structure
 
 ```text
-src/
-├── auth/       OAuth authorization and token handling
-├── category/   Category API operations
-├── config/     Environment and Cafe24 client configuration
-├── design/     Design API operations
-└── product/    Product and image operations
-
-mcp/
-├── server.ts   MCP server entry point
-└── tools/      MCP tool definitions
-
-test/           Direct API and MCP connection tests
+cmd/cafe24-mcp/       MCP stdio server
+cmd/cafe24-setting/   OAuth setup helper
+internal/cafe24/      Cafe24 API client and tool handlers
 ```
 
 ## Security
 
-- Keep `.env` private and do not commit it.
-- Do not paste access tokens, client secrets, or authorization codes into issues or logs.
-- Use the smallest set of Cafe24 scopes required by your application.
-- Restart long-running MCP processes after changing `.env`.
+- `.env`와 access token을 커밋하지 마세요.
+- 필요한 최소 scope만 사용하세요.
+- `.env` 변경 후 실행 중인 MCP 프로세스를 재시작하세요.
 
 ## License
 
-This project is released under the license specified in `package.json`.
+ISC
