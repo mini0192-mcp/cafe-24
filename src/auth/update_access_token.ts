@@ -1,12 +1,12 @@
 import { readFile, writeFile } from "node:fs/promises";
+import { envFilePath } from "../config/load_env.js";
 
-const ENV_FILE = ".env";
 const ACCESS_TOKEN_KEY = "CAFE24_ACCESS_TOKEN";
 
 export async function updateAccessToken(accessToken: string): Promise<void> {
   if (!accessToken.trim()) throw new Error("access_token is empty.");
 
-  let contents = await readFile(ENV_FILE, "utf8").catch(() => "");
+  let contents = await readFile(envFilePath, "utf8").catch(() => "");
   const pattern = new RegExp(`^${ACCESS_TOKEN_KEY}=.*$`, "m");
   const line = `${ACCESS_TOKEN_KEY}=${accessToken}`;
 
@@ -16,5 +16,5 @@ export async function updateAccessToken(accessToken: string): Promise<void> {
     contents += `${contents.endsWith("\n") || contents.length === 0 ? "" : "\n"}${line}\n`;
   }
 
-  await writeFile(ENV_FILE, contents);
+  await writeFile(envFilePath, contents);
 }

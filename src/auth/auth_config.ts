@@ -1,6 +1,4 @@
-import dotenv from "dotenv";
-
-dotenv.config();
+import { requiredEnv } from "../config/load_env.js";
 
 export const DEFAULT_SCOPE = [
   "mall.read_category",
@@ -16,12 +14,6 @@ export interface Cafe24AuthConfig {
   clientSecret: string;
   redirectUri: string;
   scope: string;
-}
-
-function requiredEnv(name: string): string {
-  const value = process.env[name]?.trim();
-  if (!value) throw new Error(`${name} is required in .env.`);
-  return value;
 }
 
 export function getCafe24AuthConfig(): Cafe24AuthConfig {
