@@ -1,14 +1,14 @@
 {
   "name": "mcp",
   "version": "1.0.0",
-  "description": ".",
-  "keywords": [],
+  "description": "An MCP server for managing Cafe24 stores through the Admin API.",
+  "keywords": ["mcp", "model-context-protocol", "cafe24", "ecommerce"],
   "license": "ISC",
   "author": ".",
   "type": "module",
   "main": "index.js",
   "scripts": {
-    "setting": "tsx src/index.ts",
+    "setting": "tsx src/setting.ts",
     "test:connection": "tsx test/connection.ts",
     "test:mcp": "npm.cmd run build && node dist/test/mcp_connection.js",
     "build": "tsc",

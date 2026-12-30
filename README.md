@@ -1,194 +1,174 @@
+# Cafe24 Admin API MCP Server
 
-# Cafe24 Product Manager MCP
+An open-source [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) server for managing Cafe24 products, categories, images, and design resources through the Cafe24 Admin API.
 
-A Model Context Protocol (MCP) server that provides access to the Cafe24 Admin API.
+## Features
 
-This project supports product management, category management, design retrieval, and updates to product information and images.
+- Read, create, and update products
+- Search products by name or category
+- Manage product images and thumbnails
+- Read category trees and design themes/pages
+- OAuth 2.0 authentication for Cafe24 Admin API
+- Stdio transport for MCP clients
 
 ## Requirements
 
-- Node.js 20 or later
-- Cafe24 Developers application
-- Cafe24 store administrator permissions
+- Node.js 20 or newer
+- A Cafe24 Developers application
+- Cafe24 store administrator access
+- The API permissions required by the tools you plan to use
 
 ## Installation
 
-Install the project dependencies:
-
 ```bash
+git clone <repository-url>
+cd <repository-directory>
 npm install
 ```
 
-## Environment Variables
+## Configuration
 
-Create a `.env` file in the project root directory and configure the following variables:
-
-```env
-CAFE24_MALL_ID=your_mall_id
-CAFE24_SHOP_NO=1
-CAFE24_ACCESS_TOKEN=your_access_token
-
-CAFE24_CLIENT_ID=your_client_id
-CAFE24_CLIENT_SECRET=your_client_secret
-CAFE24_REDIRECT_URI=https://your-domain.example/oauth/callback
-```
-
-The `CAFE24_SCOPE` value must match the permissions enabled for your application in Cafe24 Developers.
-
-If you modify the application's permissions, you must obtain a new access token with the updated scopes.
-
-## Access Token Setup
-
-The OAuth helper in `src/index.ts` runs independently of the MCP server.
-
-Start the OAuth helper:
+Copy the example environment file and fill in your own values:
 
 ```bash
-npm run dev
+copy .env.example .env
 ```
 
-Follow these steps to obtain an access token:
+On macOS or Linux, use `cp .env.example .env` instead.
 
-1. Run the command to generate a Cafe24 authorization URL.
-2. Open the authorization URL in your browser.
-3. Complete the authorization process and enter the authorization code in your terminal.
-4. The helper exchanges the authorization code for an access token using the Cafe24 Token API.
-5. Copy the returned `access_token` into the `CAFE24_ACCESS_TOKEN` variable in your `.env` file.
+```env
+CAFE24_MALL_ID=your-mall-id
+CAFE24_SHOP_NO=1
+CAFE24_CLIENT_ID=your-client-id
+CAFE24_CLIENT_SECRET=your-client-secret
+CAFE24_REDIRECT_URI=https://your-domain.example/oauth/callback
+CAFE24_ACCESS_TOKEN=your-access-token
+CAFE24_SCOPE=mall.read_category,mall.read_product,mall.write_product,mall.read_design
+```
 
-## Build and Run
+Create the OAuth application in Cafe24 Developers and register the exact same `CAFE24_REDIRECT_URI`. Never commit `.env` or real credentials to the repository.
 
-Build the project:
+## Getting an access token
+
+Run the OAuth setup helper:
+
+```bash
+npm run setting
+```
+
+Open the printed authorization URL, approve access, and enter the authorization code in the terminal. The helper saves the new access token to `.env`.
+
+Cafe24 access tokens are short-lived. If an API call returns `401 Unauthorized`, issue a new token with `npm run setting` and restart the MCP server so it loads the new token.
+
+## Build and run
 
 ```bash
 npm run build
-```
-
-Start the MCP server:
-
-```bash
 npm run mcp
 ```
 
-When configuring an MCP client, register `dist/mcp/server.js` as the server entry point.
+The built MCP entry point is `dist/mcp/server.js`. Configure your MCP client to launch that file with Node and set the repository directory as the working directory. For example:
 
-## Available MCP Tools
+```json
+{
+  "mcpServers": {
+    "cafe24": {
+      "command": "node",
+      "args": ["/absolute/path/to/project/dist/mcp/server.js"],
+      "cwd": "/absolute/path/to/project"
+    }
+  }
+}
+```
 
-### Product Management
+## Available tools
 
-| Tool | Description |
-| --- | --- |
-| `get_products` | Retrieve products with optional name and selling-status filters. |
-| `search_products_by_name` | Search for products by name. |
-| `get_product_detail` | Retrieve detailed information about a product. |
-| `create_product` | Create a new product in Cafe24. |
-| `update_product` | Update product information, descriptions, display status, selling status, and images. |
-| `replace_product_image` | Replace a specific product image field. |
-| `replace_product_images` | Replace all representative product image fields. |
-| `replace_product_additional_image` | Add or replace an additional product image. |
-| `replace_product_description_image` | Replace an image URL within the product description HTML. |
-| `replace_product_list_thumbnail` | Replace a product's list thumbnail image. |
-| `replace_product_detail_image` | Replace a product's detail image. |
-
-### Category Management
+### Products
 
 | Tool | Description |
 | --- | --- |
-| `get_categories` | Retrieve the category hierarchy. |
-| `get_products_by_category` | Retrieve products assigned to a specific category. |
+| `get_products` | List products with optional filters. |
+| `search_products_by_name` | Search products by name. |
+| `get_product_detail` | Read product details. |
+| `create_product` | Create a product. |
+| `update_product` | Update product information and status. |
+| `replace_product_image` | Replace one product image field. |
+| `replace_product_images` | Replace representative product images. |
+| `replace_product_additional_image` | Add or replace an additional image. |
+| `replace_product_description_image` | Replace an image URL in product HTML. |
+| `replace_product_list_thumbnail` | Replace a list thumbnail. |
+| `replace_product_detail_image` | Replace a detail image. |
+
+### Categories
+
+| Tool | Description |
+| --- | --- |
+| `get_categories` | Read the category hierarchy. |
+| `get_products_by_category` | List products in a category. |
 | `remove_product_from_category` | Remove a product from a category. |
 
-### Design Management
+### Design
 
 | Tool | Description |
 | --- | --- |
-| `get_design_themes` | Retrieve available design themes. |
-| `get_design_page` | Retrieve an HTML or CSS page from a design theme. |
+| `get_design_themes` | List available design themes. |
+| `get_design_page` | Read an HTML or CSS page from a theme. |
 
-**Note:** Design page modification is not currently supported because Cafe24 restricts access to the design update API to authorized clients.
+Design updates are not included because Cafe24 restricts the relevant API to eligible applications.
 
-## Product Image Input
+## Product image inputs
 
-Image replacement tools accept the following input formats.
-
-### Base64 Data URI
+Image tools accept one of the following source formats:
 
 ```json
-{
-  "dataUri": "data:image/png;base64,..."
-}
+{ "dataUri": "data:image/png;base64,..." }
 ```
-
-### Local File
 
 ```json
-{
-  "filename": "product.png"
-}
+{ "filename": "product.png" }
 ```
-
-### Remote URL
 
 ```json
-{
-  "url": "https://example.com/product.png"
-}
+{ "url": "https://example.com/product.png" }
 ```
 
-### Image Requirements
+Local files must be placed in `thumbnail-staging`. PNG and JPEG files up to 10 MB are supported.
 
-- Local image files must be placed in the `thumbnail-staging` directory.
-- Supported image formats: PNG and JPEG.
-- Maximum image size: 10 MB per file.
-
-## Project Structure
-
-```text
-src/
-├── auth/          # OAuth authorization and token handling
-├── category/      # Category management and API operations
-├── config/        # Environment settings and Cafe24 client configuration
-├── design/        # Design theme and page retrieval
-└── product/       # Product management and image operations
-
-mcp/
-├── server.ts      # MCP server entry point
-└── tools/
-    ├── product_tools.ts
-    ├── category_tools.ts
-    └── design_tools.ts
-```
-
-## Validation
-
-Run the following commands to validate the project.
-
-### Build Check
+## Development and tests
 
 ```bash
 npm run build
-```
-
-### Lint Check
-
-```bash
 npm run lint
+npm run test:connection
+npm run test:mcp
 ```
 
-Both commands should complete successfully before deploying or running the MCP server in production.
+`test:connection` checks a direct Cafe24 API request. `test:mcp` starts the built MCP server, performs the MCP initialization handshake, lists tools, and calls `get_products` through MCP.
 
-## API Permissions
+## Project structure
 
-The MCP server requires the appropriate Cafe24 Admin API permissions for each operation.
+```text
+src/
+├── auth/       OAuth authorization and token handling
+├── category/   Category API operations
+├── config/     Environment and Cafe24 client configuration
+├── design/     Design API operations
+└── product/    Product and image operations
 
-Ensure that:
+mcp/
+├── server.ts   MCP server entry point
+└── tools/      MCP tool definitions
 
-- The Cafe24 Developers application has the required API scopes.
-- The configured access token includes those scopes.
-- The store administrator has sufficient permissions.
-- A new access token is issued whenever the application's authorization scopes change.
+test/           Direct API and MCP connection tests
+```
 
-## Limitations
+## Security
 
-- Design pages can be retrieved but cannot currently be modified through this MCP server.
-- Product image uploads are limited to PNG and JPEG files up to 10 MB.
-- API operations depend on the permissions granted to the Cafe24 Developers application.
+- Keep `.env` private and do not commit it.
+- Do not paste access tokens, client secrets, or authorization codes into issues or logs.
+- Use the smallest set of Cafe24 scopes required by your application.
+- Restart long-running MCP processes after changing `.env`.
+
+## License
+
+This project is released under the license specified in `package.json`.
